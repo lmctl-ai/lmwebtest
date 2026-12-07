@@ -37,19 +37,11 @@ page.save_html("test-results/moonshot-batch-pricing.html");
 print("Saved rendered HTML to test-results/moonshot-batch-pricing.html");
 end _lmcode_
 
-let tmp = temp_file();
-savedsl(test_dsl, tmp);
-let res = system(concat(dsl_cli(test_dsl), ["--dsl", tmp]));
-delete_file(tmp);
-
-if (res.code != 0) {
-  println("ERROR: lmwebtest failed with exit code " + str(res.code));
-  println(res.stderr);
-  println(res.stdout);
-  exit(res.code);
+let res = run_lmcode(test_dsl);
+if (!res.get("ok", false)) {
+  println("ERROR: lmwebtest failed: " + json_stringify(res));
+  exit(1);
 }
-
-println(res.stdout);
 
 println("2. Verifying rendered HTML exists and contains data rows...");
 let html_content = read_file(out_html);
@@ -67,10 +59,10 @@ for (i in range(0, table_rows.len())) {
 }
 end _lmcode_
 
-let parse_tmp = temp_file();
-savedsl(parse_dsl, parse_tmp);
-let parse_res = system(concat(dsl_cli(parse_dsl), ["--dsl", parse_tmp]));
-delete_file(parse_tmp);
-println(parse_res.stdout);
+let parse_res = run_lmcode(parse_dsl);
+if (!parse_res.get("ok", false)) {
+  println("ERROR: lmhtml failed: " + json_stringify(parse_res));
+  exit(1);
+}
 
 println("Successfully acquired Moonshot client-rendered pricing table!");
