@@ -142,6 +142,9 @@ jobs:
       - name: build single-file executable
         run: bun scripts/build-binary.mjs "$RUNNER_TEMP/dist" linux-x64
 
+      - name: the executable loads no bunfig.toml or .env of the current folder
+        run: scripts/check-folder-files.sh "$RUNNER_TEMP/dist/lmwebtest-linux-x64"
+
       - name: upload test via the compiled executable (no node_modules, no checkout paths)
         run: |
           mkdir -p "$RUNNER_TEMP/exe"

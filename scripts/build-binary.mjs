@@ -68,7 +68,8 @@ try {
       // Flat names, so the worker is /$bunfs/root/worker.cjs next to the host (see src/playwright/host.mjs).
       naming: { entry: '[name].[ext]', asset: '[name].[ext]' },
       plugins: [embedPlaywrightAssets],
-      compile: { target: bunTarget, outfile },
+      // The program is run in other people's folders: Bun must not load their bunfig.toml or .env.
+      compile: { target: bunTarget, outfile, autoloadBunfig: false, autoloadDotenv: false },
     });
     if (!result.success) {
       for (const log of result.logs) console.error(String(log));
